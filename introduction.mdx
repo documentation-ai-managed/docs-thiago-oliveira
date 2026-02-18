@@ -1,0 +1,183 @@
+---
+title: Introduction to CMDB NOC API
+description: Overview of the CMDB NOC API, a configuration management system for network operations with secure authentication, RBAC, and full auditing capabilities.
+---
+
+<Callout kind="info" title="Starter Kit Template">
+  This documentation was generated as a starter kit template based on your brand. Please review and customize the content to accurately reflect your product's features, APIs, and capabilities.
+</Callout>
+
+## Overview
+
+The CMDB NOC API provides a robust configuration management database for network operations centers. You manage devices, users, and permissions securely with role-based access control (RBAC) and comprehensive audit logging. Access the full OpenAPI 3.0.0 specification in JSON or YAML format to integrate seamlessly into your tools.
+
+This API supports critical network tasks like device tracking, user management, and compliance auditing, ensuring operational efficiency and security.
+
+## Key Features
+
+<Columns cols={3}>
+
+<Card title="Secure Authentication" icon="lock" href="#authentication">
+
+  Token-based auth with short-lived access tokens (`<15min>`) and refresh tokens (`<7 days>`). Supports bootstrap tokens for initial setup.
+
+</Card>
+
+<Card title="RBAC Permissions" icon="shield">
+
+  Fine-grained permissions in `{resource}:{action}` format. Predefined groups like Administrators (`{*:*}`), Operators, and Viewers.
+
+</Card>
+
+<Card title="Full Audit Logs" icon="file-text">
+
+  Track all actions with timestamps, users, and changes. Query via `audit:read` permission.
+
+</Card>
+
+<Card title="OpenAPI Specification" icon="file" href="/quickstart">
+
+  OAS 3.0.0 compliant. Download JSON/YAML for automatic client generation.
+
+</Card>
+
+</Columns>
+
+## Authentication Flow
+
+Understand the login process visually:
+
+```mermaid
+sequenceDiagram
+    participant U as User
+    participant A as API
+    U->>A: POST /api/v1/auth/login {email, password}
+    A->>U: {accessToken, refreshToken}
+    Note over U,A: Use Bearer accessToken
+    U->>A: POST /api/v1/auth/refresh {refreshToken}
+    A->>U: New tokens
+```
+
+## Quick Start
+
+<Steps>
+
+<Step title="Download OpenAPI Spec" icon="download">
+
+  Get the specification to generate clients:
+
+  <CodeGroup tabs="JSON,YAML">
+
+  ````json
+  {
+    "openapi": "3.0.0",
+    "info": {
+      "title": "CMDB NOC API",
+      "version": "v1.0"
+    }
+  }
+  ````
+
+  ````yaml
+  openapi: 3.0.0
+  info:
+    title: CMDB NOC API
+    version: v1.0
+  ````
+
+  </CodeGroup>
+
+</Step>
+
+<Step title="Authenticate" icon="login">
+
+  Send login request to `https://api.example.com/api/v1/auth/login`:
+
+  <Request tabs="cURL,JavaScript">
+
+  ```bash
+  curl -X POST https://api.example.com/api/v1/auth/login \
+    -H "Content-Type: application/json" \
+    -d '{"email": "user@example.com", "password": "YOUR_PASSWORD"}'
+  ```
+
+  ```javascript
+  const response = await fetch('https://api.example.com/api/v1/auth/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      email: 'user@example.com',
+      password: 'YOUR_PASSWORD'
+    })
+  });
+  const { accessToken } = await response.json();
+  ```
+
+  </Request>
+
+</Step>
+
+<Step title="Make Authenticated Request" icon="zap">
+
+  Use the `accessToken` in headers:
+
+  ```bash
+  curl -H "Authorization: Bearer YOUR_ACCESS_TOKEN" \
+    https://api.example.com/api/v1/devices
+  ```
+
+</Step>
+
+</Steps>
+
+<Callout kind="tip">
+  Explore [authentication](/authentication) next for RBAC details and logout flows. Check [quickstart](/quickstart) for full setup.
+</Callout>
+
+## Use Cases
+
+<Tabs>
+
+<Tab title="Network Operations" icon="network">
+
+  Monitor devices, track changes, and audit operator actions in real-time.
+
+</Tab>
+
+<Tab title="Compliance Auditing" icon="check-circle">
+
+  Generate reports from audit logs to meet regulatory requirements.
+
+</Tab>
+
+<Tab title="User Management" icon="users">
+
+  Onboard operators with predefined groups and custom permissions.
+
+</Tab>
+
+</Tabs>
+
+## Next Steps
+
+<Columns cols={2}>
+
+<Card title="Authentication" icon="key" href="/authentication">
+
+  Dive into login, refresh, and RBAC implementation.
+
+</Card>
+
+<Card title="Quickstart Guide" icon="rocket" href="/quickstart">
+
+  Set up your first integration.
+
+</Card>
+
+<Card title="Changelog" icon="git-branch" href="/changelog">
+
+  Track API updates and improvements.
+
+</Card>
+
+</Columns>

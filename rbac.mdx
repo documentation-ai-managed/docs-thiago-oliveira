@@ -1,0 +1,170 @@
+---
+title: Role-Based Access Control (RBAC)
+description: Understand the permission system, user groups, and available actions for managing access in the CMDB NOC API.
+---
+
+## Overview
+
+The CMDB NOC API uses a Role-Based Access Control (RBAC) system to manage permissions securely. You assign users to groups, and groups receive specific permissions in the format `resource:action`. This structure ensures fine-grained control over API endpoints and operations.
+
+<Callout kind="info">
+RBAC prevents unauthorized access. Always assign the minimum permissions needed for a user's role.
+</Callout>
+
+## User-Group-Permission Structure
+
+Permissions flow from users to groups to actions:
+
+```
+User → belongs to → Group → has → Permissions (`resource:action`)
+```
+
+- **Users** belong to one or more groups.
+- **Groups** aggregate permissions.
+- **Permissions** control actions on resources like `users`, `devices`, or `audit`.
+
+This hierarchy simplifies management. Changes to a group automatically apply to all its users.
+
+```mermaid
+graph TD
+    A[User] --> B[Group]
+    B --> C[Permission: users:read]
+    B --> D[Permission: devices:*]
+    C --> E[API Endpoint Access]
+    D --> E
+```
+
+## Default Groups
+
+The API provides these predefined groups:
+
+| Group          | Permissions                          | Description                  |
+|----------------|--------------------------------------|------------------------------|
+| Administrators | `*:*`                               | Full system access           |
+| Operators      | `users:read`, `groups:read`, `devices:*` | Network operations           |
+| Viewers        | `users:read`, `groups:read`, `devices:read` | Read-only access             |
+
+<Callout kind="tip">
+Start with default groups for quick setup. Customize as your operations scale.
+</Callout>
+
+## Available Resources and Actions
+
+Permissions follow the `resource:action` format. Common resources include:
+
+<Columns cols={2}>
+  <Card title="User Management" icon="users">
+    `users:create`, `users:read`, `users:update`, `users:delete`
+  </Card>
+  <Card title="Group Management" icon="users">
+    `groups:create`, `groups:read`, `groups:update`, `groups:delete`
+  </Card>
+  <Card title="Device Management" icon="network">
+    `devices:*` (all actions)
+  </Card>
+  <Card title="Audit Logs" icon="file-text">
+    `audit:read`
+  </Card>
+</Columns>
+
+For a complete list, query the permissions endpoint after authenticating.
+
+## Assigning Permissions
+
+Follow these steps to assign a user to a group:
+
+<Steps>
+  <Step title="Authenticate" icon="lock">
+    Obtain your `accessToken` via `/api/v1/auth/login`.
+  </Step>
+  <Step title="List Groups" icon="list">
+    GET `/api/v1/groups` to view available groups.
+  </Step>
+  <Step title="Assign User to Group" icon="user-plus">
+    Use PATCH `/api/v1/users/{id}` with group assignment.
+  </Step>
+</Steps>
+
+### API Example
+
+<CodeGroup tabs="JavaScript,cURL">
+  ```javascript
+  const response = await fetch('https://api.example.com/api/v1/users/123', {
+    method: 'PATCH',
+    headers: {
+      'Authorization': `Bearer ${accessToken}`,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      groups: ['operators']
+    })
+  });
+  ```
+  ```bash
+  curl -X PATCH https://api.example.com/api/v1/users/123 \
+    -H "Authorization: Bearer YOUR_ACCESS_TOKEN" \
+    -H "Content-Type: application/json" \
+    -d '{"groups": ["operators"]}'
+  ```
+</CodeGroup>
+
+<ParamField path="id" param-type="string" required="true">
+  User ID to update.
+</ParamField>
+
+<ParamField body="groups" param-type="array" required="true">
+  Array of group names or IDs.
+</ParamField>
+
+## Managing Permissions
+
+Use Tabs below for common management tasks.
+
+<Tabs>
+  <Tab title="Create Group" icon="plus">
+    <CodeGroup tabs="JavaScript,Python">
+      ```javascript
+      await fetch('https://api.example.com/api/v1/groups', {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: 'CustomOperators',
+          permissions: ['devices:read', 'devices:update']
+        })
+      });
+      ```
+      ```python
+      import requests
+      response = requests.post(
+          'https://api.example.com/api/v1/groups',
+          headers={
+              'Authorization': f'Bearer {access_token}',
+              'Content-Type': 'application/json'
+          },
+          json={
+              'name': 'CustomOperators',
+              'permissions': ['devices:read', 'devices:update']
+          }
+      )
+      ```
+    </CodeGroup>
+  </Tab>
+  <Tab title="List User Permissions" icon="eye">
+    GET `/api/v1/users/{id}/permissions` returns effective permissions.
+  </Tab>
+</Tabs>
+
+<Expandable title="Advanced: Custom Permissions" default-open="false">
+  For superadmin access, grant `*:*`. Audit all changes via `audit:read`.
+
+  <Request tabs="cURL">
+    ```bash
+    curl -X GET https://api.example.com/api/v1/audit \
+      -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
+    ```
+  </Request>
+</Expandable>
+
+<Callout kind="alert">
+Revoke access immediately on employee departure by removing from all groups.
+</Callout>

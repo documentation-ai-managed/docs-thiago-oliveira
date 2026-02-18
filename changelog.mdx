@@ -1,0 +1,160 @@
+---
+title: Changelog
+description: Track the version history of the CMDB NOC API, including recent updates and changes.
+---
+
+## Recent Updates
+
+Stay updated with the latest improvements to the CMDB NOC API. Review changes below to understand new features, bug fixes, and breaking updates.
+
+<Update label="2024-10-15" description="v1.1.0" tags={["feature", "improvement"]}>
+
+## New Features
+
+- Added support for bulk device operations in the `devices:*` permission scope
+- Introduced audit log export to CSV for `audit:read` permission holders
+- Enhanced RBAC with nested group inheritance
+
+## Improvements
+
+- Reduced token refresh latency by 40%
+- Optimized database queries for user and group listings
+
+## Bug Fixes
+
+- Fixed intermittent `refreshToken` invalidation during logout
+- Resolved permission check failures for `Operators` group on device reads
+
+</Update>
+
+<Update label="2024-09-20" description="v1.0.1" tags={["bugfix", "security"]}>
+
+## Security Fixes
+
+- Patched potential JWT token leakage in error responses
+- Strengthened blacklist validation for revoked tokens
+
+## Bug Fixes
+
+- Corrected `X-Bootstrap-Token` header parsing for user creation
+- Fixed group permission sync issues after updates
+
+</Update>
+
+<Update label="2024-08-10" description="v1.0.0" tags={["feature", "breaking"]}>
+
+## Initial Release
+
+- Core CMDB functionality with device management endpoints
+- Full RBAC system with standard groups: `Administrators`, `Operators`, `Viewers`
+- Secure authentication flows: login, refresh, logout
+- Complete audit logging for all actions
+
+## Breaking Changes
+
+- Initial API version requires `Authorization: Bearer {accessToken}` on all protected routes
+
+</Update>
+
+## Upgrading Your Integration
+
+Follow these steps to upgrade to the latest version smoothly.
+
+<Steps>
+  <Step title="Review Changelog" icon="book-open">
+
+  Check the updates above for breaking changes, especially token handling improvements.
+
+  </Step>
+  <Step title="Update Dependencies" icon="package">
+
+  ```bash
+  npm update cmdb-noc-api-client
+  ```
+
+  Or for Python:
+
+  <CodeGroup tabs="npm,yarn,pip">
+  ````bash
+  npm install cmdb-noc-api-client@latest
+  ````
+  ````bash
+  yarn add cmdb-noc-api-client@latest
+  ````
+  ````bash
+  pip install --upgrade cmdb-noc-api-client
+  ````
+  </CodeGroup>
+
+  </Step>
+  <Step title="Test Authentication Flow" icon="shield">
+
+  Verify login and refresh endpoints:
+
+  <Request tabs="cURL,JavaScript">
+  ````bash
+  curl -X POST https://api.example.com/api/v1/auth/login \
+    -H "Content-Type: application/json" \
+    -d '{"email": "user@example.com", "password": "securepass"}'
+  ````
+  ````javascript
+  const response = await fetch('https://api.example.com/api/v1/auth/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      email: 'user@example.com',
+      password: 'securepass'
+    })
+  });
+  const { accessToken } = await response.json();
+  ````
+  </Request>
+
+  </Step>
+  <Step title="Deploy and Monitor" icon="rocket">
+
+  Monitor audit logs for any permission issues post-upgrade.
+
+  </Step>
+</Steps>
+
+<Callout kind="alert" title="Migration Notes">
+If upgrading from v1.0.0, update your client to handle nested group permissions. Test `devices:*` endpoints thoroughly as bulk operations now require explicit `Operators` group membership.
+</Callout>
+
+## Upcoming Features
+
+<Columns cols={3}>
+  <Card title="Advanced Analytics" icon="bar-chart-3" href="#">
+
+  Dashboard visualizations for device health and audit trends.
+
+  </Card>
+  <Card title="Webhook Support" icon="zap" href="#">
+
+  Real-time notifications for configuration changes.
+
+  </Card>
+  <Card title="Multi-Tenant" icon="users" href="#">
+
+  Isolated CMDB instances per organization.
+
+  </Card>
+</Columns>
+
+<Expandable title="Detailed Migration Guide" default-open="false">
+
+For complex setups, regenerate your `{accessToken}` after upgrade:
+
+```javascript
+// Example token refresh
+const refreshResponse = await fetch('https://api.example.com/api/v1/auth/refresh', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ refreshToken: 'YOUR_REFRESH_TOKEN' })
+});
+```
+
+Ensure your `Authorization` header uses the new `accessToken`.
+
+</Expandable>
